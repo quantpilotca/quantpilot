@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantPilot — Automated Paper Trading for Canadians</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #060d1a;
+      --navy2: #0c1628;
+      --navy3: #111f35;
+      --blue: #2563eb;
+      --blue-bright: #3b82f6;
+      --blue-glow: rgba(59,130,246,0.15);
+      --orange: #f97316;
+      --orange-dim: rgba(249,115,22,0.15);
+      --text: #e8f0fe;
+      --text2: #7a9cc4;
+      --text3: #3d5a80;
+      --border: rgba(59,130,246,0.12);
+      --border2: rgba(59,130,246,0.25);
+      --green: #22c55e;
+      --green-dim: rgba(34,197,94,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--navy);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Radial glow */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(ellipse, rgba(37,99,235,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 48px;
+      background: rgba(6,13,26,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: var(--blue);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .logo span { color: var(--blue-bright); }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text2);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--blue);
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .nav-cta:hover { background: var(--blue-bright); transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-glow);
+      border: 1px solid var(--border2);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-family: 'DM Mono', monospace;
+      color: var(--blue-bright);
+      margin-bottom: 32px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(44px, 7vw, 80px);
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .hero h1 .accent {
+      background: linear-gradient(135deg, #3b82f6, #60a5fa, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--text2);
+      max-width: 580px;
+      line-height: 1.6;
+      margin-bottom: 48px;
+      font-weight: 300;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .hero-sub strong { color: var(--text); font-weight: 500; }
+
+    .waitlist-form {
+      display: flex;
+      gap: 12px;
+      max-width: 480px;
+      width: 100%;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .waitlist-input {
+      flex: 1;
+      background: var(--navy2);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .waitlist-input::placeholder { color: var(--text3); }
+    .waitlist-input:focus {
+      border-color: var(--blue-bright);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+
+    .waitlist-btn {
+      background: var(--blue);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      white-space: nowrap;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    }
+
+    .waitlist-btn:hover {
+      background: var(--blue-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 25px rgba(59,130,246,0.3);
+    }
+
+    .waitlist-btn:active { transform: translateY(0); }
+
+    .hero-note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--text3);
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+
+    .hero-note span { color: var(--green); }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin: 0 auto 80px;
+      max-width: 700px;
+      width: calc(100% - 48px);
+      background: var(--navy2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      animation: fadeUp 0.6s 0.5s ease both;
+    }
+
+    .stat {
+      flex: 1;
+      padding: 24px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--blue-bright);
+      margin-bottom: 4px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--text2); }
+
+    /* ── MOCK TERMINAL ── */
+    .terminal-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto 100px;
+      width: calc(100% - 48px);
+      animation: fadeUp 0.6s 0.6s ease both;
+    }
+
+    .terminal {
+      background: var(--navy2);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 60px rgba(59,130,246,0.08);
+    }
+
+    .terminal-bar {
+      background: var(--navy3);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .terminal-dots { display: flex; gap: 6px; }
+    .terminal-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; }
+    .dot-yellow { background: #ffbd2e; }
+    .dot-green { background: #28c840; }
+
+    .terminal-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--text2);
+      margin-left: 8px;
+    }
+
+    .terminal-live {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--green);
+    }
+
+    .terminal-body {
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .t-card {
+      background: var(--navy3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .t-card-label {
+      font-size: 11px;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .t-price {
+      font-family: 'DM Mono', monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .t-chg { font-size: 13px; font-family: 'DM Mono', monospace; }
+    .t-up { color: var(--green); }
+    .t-down { color: #f87171; }
+
+    .t-portfolio {
+      grid-column: 1 / -1;
+      background: var(--navy3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .t-port-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 36px;
+      font-weight: 500;
+    }
+
+    .t-port-pnl {
+      font-size: 14px;
+      color: var(--green);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .t-bot-badge {
+      background: var(--orange-dim);
+      border: 1px solid rgba(249,115,22,0.3);
+      color: var(--orange);
+      font-size: 12px;
+      font-family: 'DM Mono', monospace;
+      padding: 6px 14px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .t-signal {
+      background: var(--green-dim);
+      border: 1px solid rgba(34,197,94,0.2);
+      border-radius: 10px;
+      padding: 14px 16px;
+      grid-column: 1 / -1;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: var(--green);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ── FEATURES ── */
+    .section {
+      position: relative;
+      z-index: 1;
+      max-width: 1000px;
+      margin: 0 auto 100px;
+      padding: 0 24px;
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--blue-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 48px;
+      line-height: 1.1;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--navy2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-3px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 20px rgba(59,130,246,0.05);
+    }
+
+    .feature-icon {
+      width: 44px; height: 44px;
+      background: var(--blue-glow);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+
+    .feature-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+
+    /* ── PRICING ── */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .pricing-card {
+      background: var(--navy2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+      transition: transform 0.2s;
+    }
+
+    .pricing-card:hover { transform: translateY(-4px); }
+
+    .pricing-card.featured {
+      background: var(--navy3);
+      border-color: var(--blue-bright);
+      box-shadow: 0 0 40px rgba(59,130,246,0.1);
+      position: relative;
+    }
+
+    .featured-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--blue);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 100px;
+      white-space: nowrap;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .plan-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text2);
+      margin-bottom: 12px;
+    }
+
+    .plan-price {
+      font-family: 'Syne', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 4px;
+    }
+
+    .plan-price sup {
+      font-size: 20px;
+      vertical-align: super;
+      font-weight: 600;
+    }
+
+    .plan-period {
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 28px;
+    }
+
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .plan-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text2);
+      line-height: 1.4;
+    }
+
+    .plan-features li::before {
+      content: '✓';
+      color: var(--green);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .plan-features li.muted { opacity: 0.4; }
+    .plan-features li.muted::before { content: '—'; color: var(--text3); }
+
+    .plan-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .plan-btn:hover { background: var(--blue-glow); border-color: var(--blue-bright); }
+
+    .plan-btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+
+    .plan-btn.primary:hover { background: var(--blue-bright); box-shadow: 0 8px 25px rgba(59,130,246,0.3); }
+
+    /* ── CANADA SECTION ── */
+    .canada-section {
+      position: relative;
+      z-index: 1;
+      max-width: 1000px;
+      margin: 0 auto 100px;
+      padding: 0 24px;
+    }
+
+    .canada-card {
+      background: var(--navy2);
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      padding: 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .canada-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+
+    .canada-desc {
+      color: var(--text2);
+      line-height: 1.7;
+      margin-bottom: 24px;
+      font-size: 15px;
+    }
+
+    .broker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .broker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--navy3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+
+    .broker-status {
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      padding: 3px 10px;
+      border-radius: 100px;
+    }
+
+    .status-no { background: rgba(239,68,68,0.1); color: #f87171; }
+    .status-limited { background: rgba(245,158,11,0.1); color: #fbbf24; }
+    .status-yes { background: var(--green-dim); color: var(--green); }
+
+    /* ── CTA ── */
+    .cta-section {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 80px 24px 100px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .cta-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin-bottom: 20px;
+      line-height: 1.1;
+    }
+
+    .cta-sub {
+      color: var(--text2);
+      font-size: 17px;
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 32px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text3);
+      font-size: 13px;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Animated ticker */
+    .ticker {
+      position: relative;
+      z-index: 1;
+      background: var(--navy2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      overflow: hidden;
+      margin-bottom: 80px;
+    }
+
+    .ticker-track {
+      display: flex;
+      gap: 48px;
+      animation: ticker 20s linear infinite;
+      white-space: nowrap;
+    }
+
+    .ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: var(--text2);
+      flex-shrink: 0;
+    }
+
+    .ticker-item .sym { color: var(--text); font-weight: 500; }
+    .ticker-item .chg-up { color: var(--green); }
+    .ticker-item .chg-dn { color: #f87171; }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--navy2);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: 14px 24px;
+      font-size: 14px;
+      color: var(--green);
+      font-family: 'DM Mono', monospace;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .waitlist-form { flex-direction: column; }
+      .features-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .canada-card { grid-template-columns: 1fr; padding: 32px 24px; }
+      .terminal-body { grid-template-columns: 1fr; }
+      .t-portfolio { flex-direction: column; align-items: flex-start; gap: 12px; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    Quant<span>Pilot</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#canada">Why Canada</a></li>
+  </ul>
+  <button class="nav-cta" onclick="scrollToWaitlist()">Join Waitlist</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    Now accepting early access — Canadian traders only
+  </div>
+  <h1>
+    Automate your trades.<br>
+    <span class="accent">Built for Canada.</span>
+  </h1>
+  <p class="hero-sub">
+    The <strong>only paper trading platform</strong> built for Canadians that lets you test automated bot strategies — no broker account, no verification, no paperwork. Just sign up and trade.
+  </p>
+  <div class="waitlist-form" id="waitlist-form">
+    <input type="email" class="waitlist-input" id="email-input" placeholder="Enter your email address" />
+    <button class="waitlist-btn" onclick="joinWaitlist()">Get Early Access</button>
+  </div>
+  <p class="hero-note"><span>✓ Free to start</span> &nbsp;·&nbsp; No credit card required &nbsp;·&nbsp; Canadian traders only</p>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker-track">
+    <div class="ticker-item"><span class="sym">TQQQ</span> $74.50 <span class="chg-up">+2.14%</span></div>
+    <div class="ticker-item"><span class="sym">SQQQ</span> $42.98 <span class="chg-dn">-2.08%</span></div>
+    <div class="ticker-item"><span class="sym">QQQ</span> $485.32 <span class="chg-up">+0.73%</span></div>
+    <div class="ticker-item"><span class="sym">SPY</span> $541.20 <span class="chg-up">+0.51%</span></div>
+    <div class="ticker-item"><span class="sym">USTEC</span> 19,842 <span class="chg-up">+0.68%</span></div>
+    <div class="ticker-item"><span class="sym">US500</span> 5,302 <span class="chg-up">+0.44%</span></div>
+    <div class="ticker-item"><span class="sym">US30</span> 39,512 <span class="chg-up">+0.38%</span></div>
+    <div class="ticker-item"><span class="sym">VIX</span> 14.2 <span class="chg-dn">-3.1%</span></div>
+    <div class="ticker-item"><span class="sym">TQQQ</span> $74.50 <span class="chg-up">+2.14%</span></div>
+    <div class="ticker-item"><span class="sym">SQQQ</span> $42.98 <span class="chg-dn">-2.08%</span></div>
+    <div class="ticker-item"><span class="sym">QQQ</span> $485.32 <span class="chg-up">+0.73%</span></div>
+    <div class="ticker-item"><span class="sym">SPY</span> $541.20 <span class="chg-up">+0.51%</span></div>
+    <div class="ticker-item"><span class="sym">USTEC</span> 19,842 <span class="chg-up">+0.68%</span></div>
+    <div class="ticker-item"><span class="sym">US500</span> 5,302 <span class="chg-up">+0.44%</span></div>
+    <div class="ticker-item"><span class="sym">US30</span> 39,512 <span class="chg-up">+0.38%</span></div>
+    <div class="ticker-item"><span class="sym">VIX</span> 14.2 <span class="chg-dn">-3.1%</span></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar fade-in">
+  <div class="stat">
+    <div class="stat-val">$0</div>
+    <div class="stat-label">To get started</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">9:35</div>
+    <div class="stat-label">AM ET auto-trade</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">100K</div>
+    <div class="stat-label">Simulated capital</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">24/7</div>
+    <div class="stat-label">Bot monitoring</div>
+  </div>
+</div>
+
+<!-- TERMINAL PREVIEW -->
+<div class="terminal-wrap fade-in">
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="terminal-dots">
+        <div class="terminal-dot dot-red"></div>
+        <div class="terminal-dot dot-yellow"></div>
+        <div class="terminal-dot dot-green"></div>
+      </div>
+      <span class="terminal-title">QuantPilot — Paper Trading Terminal</span>
+      <div class="terminal-live">
+        <span style="width:6px;height:6px;border-radius:50%;background:#22c55e;display:inline-block;animation:pulse 2s infinite"></span>
+        LIVE
+      </div>
+    </div>
+    <div class="terminal-body">
+      <div class="t-card">
+        <div class="t-card-label">TQQQ — 3x Bull</div>
+        <div class="t-price">$74.50</div>
+        <div class="t-chg t-up">▲ +2.14% today</div>
+      </div>
+      <div class="t-card">
+        <div class="t-card-label">SQQQ — 3x Bear</div>
+        <div class="t-price">$42.98</div>
+        <div class="t-chg t-down">▼ -2.08% today</div>
+      </div>
+      <div class="t-portfolio">
+        <div>
+          <div style="font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;margin-bottom:4px">PORTFOLIO VALUE</div>
+          <div class="t-port-val">$101,843.00</div>
+          <div class="t-port-pnl">▲ +$1,843.00 (+1.84%) all-time</div>
+        </div>
+        <div class="t-bot-badge">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--orange);display:inline-block;animation:pulse 1.5s infinite"></span>
+          Bot: traded today
+        </div>
+      </div>
+      <div class="t-signal">
+        <span>09:35:00 ET — USTEC green (+0.68%) · QQQ confirmed · US30✓ US500✓</span>
+        <span style="background:var(--blue-glow);border:1px solid var(--border2);padding:4px 12px;border-radius:6px;color:var(--blue-bright)">BUY TQQQ ✓</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="section fade-in" id="features">
+  <div class="section-label">Features</div>
+  <div class="section-title">Everything you need to<br>trade like a quant</div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <div class="feature-title">Fully Automated Bots</div>
+      <div class="feature-desc">Set your strategy once and let the bot trade for you every morning at 9:35 AM ET. No babysitting required.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📡</div>
+      <div class="feature-title">Live Market Data</div>
+      <div class="feature-desc">Real-time prices via WebSocket feed. Pre-market data from 9 AM. Never trade on stale data again.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🇨🇦</div>
+      <div class="feature-title">Built for Canada</div>
+      <div class="feature-desc">No broker account needed. No identity verification. No paperwork. Sign up in 60 seconds and start testing.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <div class="feature-title">Multi-Signal Strategy</div>
+      <div class="feature-desc">Bot reads USTEC, US500, US30 and QQQ open direction before every trade. Multiple confirmations = fewer bad trades.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛡️</div>
+      <div class="feature-title">Smart Risk Management</div>
+      <div class="feature-desc">Automatic stop loss, take profit, Phase 2 trailing floor, and time-based exits. Your downside is always protected.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📈</div>
+      <div class="feature-title">Performance Tracking</div>
+      <div class="feature-desc">Win rate, P&L, best/worst trades, portfolio chart — all tracked automatically. Know exactly how your strategy performs.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CANADA SECTION -->
+<section class="canada-section fade-in" id="canada">
+  <div class="canada-card">
+    <div>
+      <div class="section-label">Why QuantPilot</div>
+      <div class="canada-title">Canadian traders have been ignored. Until now.</div>
+      <p class="canada-desc">Every major paper trading platform either blocks Canadians, requires a full brokerage account to paper trade, or doesn't support bot automation at all. We built QuantPilot specifically to fix this.</p>
+      <button class="nav-cta" onclick="scrollToWaitlist()">Join the Waitlist →</button>
+    </div>
+    <div class="broker-list">
+      <div class="broker-item">
+        <span>Alpaca</span>
+        <span class="broker-status status-limited">Paper only, no live CA</span>
+      </div>
+      <div class="broker-item">
+        <span>Webull</span>
+        <span class="broker-status status-no">No bot API</span>
+      </div>
+      <div class="broker-item">
+        <span>Interactive Brokers</span>
+        <span class="broker-status status-limited">Complex setup required</span>
+      </div>
+      <div class="broker-item">
+        <span>TradingView</span>
+        <span class="broker-status status-no">No direct execution</span>
+      </div>
+      <div class="broker-item" style="border-color:var(--border2)">
+        <span style="color:var(--blue-bright);font-weight:600">QuantPilot</span>
+        <span class="broker-status status-yes">✓ Built for Canada</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section fade-in" id="pricing">
+  <div class="section-label">Pricing</div>
+  <div class="section-title">Start free. Scale when ready.</div>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="plan-name">Free</div>
+      <div class="plan-price"><sup>$</sup>0</div>
+      <div class="plan-period">forever</div>
+      <ul class="plan-features">
+        <li>$100,000 simulated capital</li>
+        <li>Manual buy & sell</li>
+        <li>Live market prices</li>
+        <li>Basic P&L tracking</li>
+        <li class="muted">Bot automation</li>
+        <li class="muted">Custom strategies</li>
+        <li class="muted">Backtesting</li>
+      </ul>
+      <button class="plan-btn" onclick="scrollToWaitlist()">Get Started Free</button>
+    </div>
+    <div class="pricing-card featured">
+      <div class="featured-badge">MOST POPULAR</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price"><sup>$</sup>29</div>
+      <div class="plan-period">CAD / month</div>
+      <ul class="plan-features">
+        <li>Everything in Free</li>
+        <li>Full bot automation</li>
+        <li>Custom strategy builder</li>
+        <li>Multi-signal confirmations</li>
+        <li>Backtesting engine</li>
+        <li>Advanced analytics</li>
+        <li>Priority support</li>
+      </ul>
+      <button class="plan-btn primary" onclick="scrollToWaitlist()">Join Waitlist</button>
+    </div>
+    <div class="pricing-card">
+      <div class="plan-name">Elite</div>
+      <div class="plan-price"><sup>$</sup>79</div>
+      <div class="plan-period">CAD / month</div>
+      <ul class="plan-features">
+        <li>Everything in Pro</li>
+        <li>Multiple simultaneous bots</li>
+        <li>Strategy marketplace</li>
+        <li>Multiple paper accounts</li>
+        <li>Export reports (CSV/PDF)</li>
+        <li>Early feature access</li>
+        <li>1-on-1 strategy review</li>
+      </ul>
+      <button class="plan-btn" onclick="scrollToWaitlist()">Join Waitlist</button>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section fade-in">
+  <div class="cta-title">Ready to trade<br><span style="color:var(--blue-bright)">smarter?</span></div>
+  <p class="cta-sub">Join the waitlist today. Early access members get 3 months of Pro free at launch.</p>
+  <div class="waitlist-form" style="margin:0 auto" id="waitlist-form-2">
+    <input type="email" class="waitlist-input" id="email-input-2" placeholder="Enter your email address" />
+    <button class="waitlist-btn" onclick="joinWaitlist2()">Get Early Access</button>
+  </div>
+  <p class="hero-note" style="margin-top:14px"><span>🎁 First 500 signups get 3 months Pro free</span></p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo" style="font-size:16px">
+    <div class="logo-icon" style="width:24px;height:24px;font-size:12px">⚡</div>
+    Quant<span>Pilot</span>
+  </div>
+  <span>© 2026 QuantPilot. Built in Canada 🇨🇦</span>
+  <span>Paper trading only — not financial advice</span>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ You're on the waitlist! We'll be in touch soon.</div>
+
+<script>
+// Scroll to waitlist
+function scrollToWaitlist() {
+  document.getElementById('email-input').focus();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Waitlist signup — powered by Formspree
+const FORMSPREE_URL = 'https://formspree.io/f/mqejqnnn';
+let waitlistCount = 247;
+
+function joinWaitlist() {
+  const email = document.getElementById('email-input').value;
+  submitWaitlist(email, 'email-input');
+}
+
+function joinWaitlist2() {
+  const email = document.getElementById('email-input-2').value;
+  submitWaitlist(email, 'email-input-2');
+}
+
+async function submitWaitlist(email, inputId) {
+  const input = document.getElementById(inputId);
+  if (!email || !email.includes('@')) {
+    input.style.borderColor = '#f87171';
+    setTimeout(() => input.style.borderColor = '', 1500);
+    return;
+  }
+
+  // Disable button while submitting
+  const btn = input.nextElementSibling;
+  const originalText = btn.textContent;
+  btn.textContent = 'Joining...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(FORMSPREE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ email, source: 'QuantPilot Waitlist', timestamp: new Date().toISOString() })
+    });
+
+    if (res.ok) {
+      waitlistCount++;
+      input.value = '';
+      document.querySelector('.stat-val').textContent = waitlistCount + '+';
+      showToast();
+    } else {
+      input.style.borderColor = '#f87171';
+      alert('Something went wrong. Please try again.');
+    }
+  } catch(e) {
+    input.style.borderColor = '#f87171';
+    alert('Connection error. Please try again.');
+  } finally {
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+// Scroll animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// Update stats bar first value to waitlist count
+document.querySelector('.stat-val').textContent = waitlistCount + '+';
+document.querySelector('.stat-label').textContent = 'On the waitlist';
+</script>
+</body>
+</html>
